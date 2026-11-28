@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Money Tracker</title>
+    <style>
+    {box-sixing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif;}
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      padding: 40px 15px;
+    }
+    .app {
+      background: #1e293b;
+      width: 100%;
+      max-width: 400px;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    h2 {text-align: center; margin-bottom: 16px; color: #38bdf8;}
+    .balance-box {
+      background: #0f172a;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .balance-box p {font-size: 13px; color: #94a3b8;}
+    .balance-box h1 {font-size: 32px; margin-top: 4px; color: #4ade80;}
+    form {display: flex; flex-direction: cloumn; gap: 10px; margin-bottom: 20px;}
+    input, select, button {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+    button {
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    buton:hover {background: #0284c7; color: #fff;}
+    ul {list-style: none; display: flex; flex-direction: column; gap: 8px;}
+    li{
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: spac-betwwen;
+      align-items: center;
+      border-left: 4px solid #4ade80;
+    }
+    li.expense {border-left-color: #f87171;}
+    .del-btn {
+      background: transparent;
+      color: #94a3b8;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <h2>Money Tracker</h2>
+      <div class="balance-box">
+        <p>Total Balace</p>
+        <h1 id="balance">₹0</h1>
+      </div>
+
+      <form id="text-form">
+        <input type="text" id="tittle" placeholder="kari-gidamakno? (e.g., Cha, Taxi)" required>
+        <input type="number" id="amount" placeholder="Senpham (₹)" required>
+        <select id="type">
+          <option value="income">Income (+)</option>
+          <option value="expense">Expense (-)</option>
+        </select>
+        <button type="submit">Add Transection</button>
+      </form>
+
+      <ul id="tx-list"></ul>
+    </div>
+  </body>
+  <script>
+    const form = document.getElementById('text-form');
+    const list = document.getElementById('tx-list');
+    const balanceEl = document.getElementById('balance');
+
+    let transactions = JSON.parse(localStorage.getItem('txs')) || [];
+
+    function render() {
+      list.innerHTML = '';
+      let total = 0;
+
+      transactions.forEach((tx, index) => {
+        total += tx.type === 'income' ? tx.amount : -tx.amount;
+
+        const li = document.createElement('li');
+        if (tx.type === 'expense') li.classList.add('expense');
+
+        li.innerHTML = `
+        <span>${tx.title} (₹${tx.amount})</span>
+        <button class="del-btn" onclick="removeTx(${index})">x</button>
+        `;
+        list.appendChild(li);
+      });
+       balanceEl.textContent = `₹${total}`;
+      balanceEl.style.color = total >= 0 ? '#4ade80' : '#f87171';
+      localStorage.setItem('txs', JSON.stringify(transactions));
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('tittle').value.trim();
+      const amount = Number(document.getElementById('amount').value);
+      const type = document.getElementById('type').value;
+
+      if (!title || !amount ) return;
+
+      transactions.push({title, amount, type});
+      render();
+      form.reset();
+    });
+
+    function removeTx(index){
+      transactions.splice(index, 1);
+      render();
+    }
+  </script>
+</html>
